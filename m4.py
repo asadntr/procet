@@ -1,29 +1,23 @@
-def talabalarni_tahlil_qil(talabalar: list[dict], otish_bali: float = 60.0) -> dict:
-    ortacha_ballar = {}
-    otgan_talabalar = []
+import json
 
-    for talaba in talabalar:
-        ism = talaba["ism"]
-        baholar = talaba["baholar"]
-        ortacha = sum(baholar) / len(baholar) if baholar else 0
-        ortacha_ballar[ism] = round(ortacha, 2)
-        if ortacha >= otish_bali:
-            otgan_talabalar.append(ism)
+with open("students.json", "r", encoding="utf-8") as fayl:
+    talabalar = json.load(fayl)
 
-    eng_yaxshi_talaba = max(ortacha_ballar, key=ortacha_ballar.get) if ortacha_ballar else None
+eng_yaxshi = talabalar[0]
+eng_past = talabalar[0]
+jami_baho = 0
 
-    return {
-        "ortacha_ballar": ortacha_ballar,
-        "eng_yaxshi_talaba": eng_yaxshi_talaba,
-        "otgan_talabalar": otgan_talabalar,
-    }
+for talaba in talabalar:
+    if talaba["grade"] > eng_yaxshi["grade"]:
+        eng_yaxshi = talaba
+    if talaba["grade"] < eng_past["grade"]:
+        eng_past = talaba
+    jami_baho += talaba["grade"]
+
+ortacha = round(jami_baho / len(talabalar), 1)
+
+print(f"Eng yaxshi talaba: {eng_yaxshi['name']} - {eng_yaxshi['grade']}")
+print(f"Eng past baho: {eng_past['name']} - {eng_past['grade']}")
+print(f"O'rtacha baho: {ortacha}")
 
 
-malumotlar = [
-    {"ism": "Ali", "baholar": [80, 90, 85]},
-    {"ism": "Vali", "baholar": [50, 55, 60]},
-    {"ism": "Zarina", "baholar": [95, 92, 98]},
-]
-
-natija = talabalarni_tahlil_qil(malumotlar)
-print(natija)
